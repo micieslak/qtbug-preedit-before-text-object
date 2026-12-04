@@ -13,12 +13,35 @@ Seen with Qt 6.11.0. The code involved is the same on Qt's `dev` branch.
 
 ## Build and run
 
+### Desktop
+
 ```sh
 cmake -S . -B build -DCMAKE_PREFIX_PATH=<path to Qt>/6.11.0/<platform>
 cmake --build build
 build/preedit-repro                        # interactive
 build/preedit-repro --grab screenshots     # saves one screenshot per case
 ```
+
+### Android
+
+The bug shows up with any Android keyboard that composes words, such as Gboard or Samsung Keyboard. Put the cursor right before a box and type, or use the buttons.
+
+You need the Qt for Android kit (here `android_arm64_v8a`), the desktop Qt kit of the same version, the Android SDK and NDK, and a JDK 17. Set `JAVA_HOME` if the JDK isn't on your path; Android Studio ships one.
+
+```sh
+export ANDROID_SDK_ROOT=<path to Android SDK>
+export ANDROID_NDK_ROOT=$ANDROID_SDK_ROOT/ndk/<version>
+<path to Qt>/6.11.0/android_arm64_v8a/bin/qt-cmake -S . -B build-android \
+    -DQT_HOST_PATH=<path to Qt>/6.11.0/<desktop platform> \
+    -DANDROID_SDK_ROOT=$ANDROID_SDK_ROOT -DANDROID_NDK_ROOT=$ANDROID_NDK_ROOT
+cmake --build build-android --target apk
+adb install -r build-android/android-build/preedit-repro.apk
+adb shell am start -n org.qtproject.example.preedit_repro/org.qtproject.qt.android.bindings.QtActivity
+```
+
+Seen on Android 16 with Qt 6.11.0, NDK 27.2.12479018.
+
+## The test document
 
 The document holds three blocks:
 
