@@ -1,2 +1,4 @@
 build/
 *.user
+build-android/
+build-android.log
